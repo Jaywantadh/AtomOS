@@ -1,0 +1,156 @@
+syntax = "proto3";
+
+package atomos.network;
+
+import "proto/common.proto";
+
+option go_package = "atomos/proto/network";
+
+// Socket types
+enum SocketType {
+  SOCKET_UNKNOWN = 0;
+  SOCKET_TCP = 1;
+  SOCKET_UDP = 2;
+}
+
+// Socket states
+enum SocketState {
+  SOCKET_STATE_UNKNOWN = 0;
+  SOCKET_STATE_CLOSED = 1;
+  SOCKET_STATE_LISTENING = 2;
+  SOCKET_STATE_CONNECTING = 3;
+  SOCKET_STATE_ESTABLISHED = 4;
+  SOCKET_STATE_CLOSING = 5;
+}
+
+// Network address
+message NetworkAddress {
+  string ip = 1;
+  int32 port = 2;
+}
+
+// Socket information
+message SocketInfo {
+  int32 socket_id = 1;
+  SocketType type = 2;
+  SocketState state = 3;
+  NetworkAddress local_address = 4;
+  NetworkAddress remote_address = 5;
+  atomos.common.ProcessID owner_process = 6;
+}
+
+// Create socket request
+message CreateSocketRequest {
+  SocketType type = 1;
+  atomos.common.ProcessID process_id = 2;
+}
+
+// Create socket response
+message CreateSocketResponse {
+  atomos.common.Status status = 1;
+  int32 socket_id = 2;
+}
+
+// Bind socket request
+message BindSocketRequest {
+  int32 socket_id = 1;
+  NetworkAddress address = 2;
+}
+
+// Bind socket response
+message BindSocketResponse {
+  atomos.common.Status status = 1;
+}
+
+// Listen socket request
+message ListenSocketRequest {
+  int32 socket_id = 1;
+  int32 backlog = 2;
+}
+
+// Listen socket response
+message ListenSocketResponse {
+  atomos.common.Status status = 1;
+}
+
+// Connect socket request
+message ConnectSocketRequest {
+  int32 socket_id = 1;
+  NetworkAddress address = 2;
+}
+
+// Connect socket response
+message ConnectSocketResponse {
+  atomos.common.Status status = 1;
+}
+
+// Accept socket request
+message AcceptSocketRequest {
+  int32 socket_id = 1;
+}
+
+// Accept socket response
+message AcceptSocketResponse {
+  atomos.common.Status status = 1;
+  int32 new_socket_id = 2;
+  NetworkAddress remote_address = 3;
+}
+
+// Send data request
+message SendDataRequest {
+  int32 socket_id = 1;
+  bytes data = 2;
+}
+
+// Send data response
+message SendDataResponse {
+  atomos.common.Status status = 1;
+  int32 bytes_sent = 2;
+}
+
+// Receive data request
+message ReceiveDataRequest {
+  int32 socket_id = 1;
+  int32 max_size = 2;
+}
+
+// Receive data response
+message ReceiveDataResponse {
+  atomos.common.Status status = 1;
+  bytes data = 2;
+  int32 bytes_received = 3;
+}
+
+// Close socket request
+message CloseSocketRequest {
+  int32 socket_id = 1;
+}
+
+// Close socket response
+message CloseSocketResponse {
+  atomos.common.Status status = 1;
+}
+
+// List sockets request
+message ListSocketsRequest {
+  atomos.common.ProcessID process_id = 1; // Optional filter by process
+}
+
+// List sockets response
+message ListSocketsResponse {
+  atomos.common.Status status = 1;
+  repeated SocketInfo sockets = 2;
+}
+
+// Network Manager service
+service NetworkManager {
+  rpc CreateSocket(CreateSocketRequest) returns (CreateSocketResponse);
+  rpc BindSocket(BindSocketRequest) returns (BindSocketResponse);
+  rpc ListenSocket(ListenSocketRequest) returns (ListenSocketResponse);
+  rpc ConnectSocket(ConnectSocketRequest) returns (ConnectSocketResponse);
+  rpc AcceptSocket(AcceptSocketRequest) returns (AcceptSocketResponse);
+  rpc SendData(SendDataRequest) returns (SendDataResponse);
+  rpc ReceiveData(ReceiveDataRequest) returns (ReceiveDataResponse);
+  rpc CloseSocket(CloseSocketRequest) returns (CloseSocketResponse);
+  rpc ListSockets(ListSocketsRequest) returns (ListSocketsResponse);
+}

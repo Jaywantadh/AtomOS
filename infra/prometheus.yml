@@ -1,0 +1,62 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  # - "first_rules.yml"
+  # - "second_rules.yml"
+
+scrape_configs:
+  # Prometheus itself
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Core microkernel
+  - job_name: 'atomos-core'
+    static_configs:
+      - targets: ['core:5555']
+    scrape_interval: 30s
+    metrics_path: /metrics
+
+  # Memory Manager service
+  - job_name: 'atomos-memory-manager'
+    static_configs:
+      - targets: ['memory-manager:8080']
+    scrape_interval: 15s
+    metrics_path: /metrics
+
+  # Process Manager service
+  - job_name: 'atomos-process-manager'
+    static_configs:
+      - targets: ['process-manager:8081']
+    scrape_interval: 15s
+    metrics_path: /metrics
+
+  # I/O Manager service
+  - job_name: 'atomos-io-manager'
+    static_configs:
+      - targets: ['io-manager:8082']
+    scrape_interval: 15s
+    metrics_path: /metrics
+
+  # Network Manager service
+  - job_name: 'atomos-network-manager'
+    static_configs:
+      - targets: ['network-manager:8083']
+    scrape_interval: 15s
+    metrics_path: /metrics
+
+  # Logger service
+  - job_name: 'atomos-logger'
+    static_configs:
+      - targets: ['logger:8084']
+    scrape_interval: 15s
+    metrics_path: /metrics
+
+  # API Gateway
+  - job_name: 'atomos-gateway'
+    static_configs:
+      - targets: ['gateway:8080']
+    scrape_interval: 15s
+    metrics_path: /metrics

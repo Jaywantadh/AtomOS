@@ -1,0 +1,84 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "AtomOS System Overview",
+    "tags": ["atomos", "microkernel"],
+    "style": "dark",
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "System Health",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "atomos_memory_service_health",
+            "legendFormat": "Memory Manager"
+          },
+          {
+            "expr": "atomos_process_service_health",
+            "legendFormat": "Process Manager"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0}
+      },
+      {
+        "id": 2,
+        "title": "Active Processes",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "atomos_process_active_total",
+            "legendFormat": "Active Processes"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0}
+      },
+      {
+        "id": 3,
+        "title": "Memory Usage",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "atomos_memory_usage_bytes{type=\"allocated\"}",
+            "legendFormat": "Allocated Memory"
+          },
+          {
+            "expr": "atomos_memory_usage_bytes{type=\"free\"}",
+            "legendFormat": "Free Memory"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 24, "x": 0, "y": 8}
+      },
+      {
+        "id": 4,
+        "title": "Process States",
+        "type": "piechart",
+        "targets": [
+          {
+            "expr": "atomos_process_count_by_state",
+            "legendFormat": "{{state}}"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16}
+      },
+      {
+        "id": 5,
+        "title": "Context Switches",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(atomos_process_context_switches_total[5m])",
+            "legendFormat": "Context Switches/sec"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16}
+      }
+    ],
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    },
+    "refresh": "5s"
+  }
+}

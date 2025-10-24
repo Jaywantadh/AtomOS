@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package atomos.common;
+
+option go_package = "atomos/proto/common";
+
+// Common types used across all services
+
+// Process identifier
+message ProcessID {
+  uint64 pid = 1;
+}
+
+// Memory address in virtual address space
+message MemoryAddress {
+  uint64 address = 1;
+}
+
+// File descriptor
+message FileDescriptor {
+  int32 fd = 1;
+}
+
+// Status codes
+enum StatusCode {
+  STATUS_UNKNOWN = 0;
+  STATUS_SUCCESS = 1;
+  STATUS_ERROR = 2;
+  STATUS_NOT_FOUND = 3;
+  STATUS_INVALID_ARGUMENT = 4;
+  STATUS_PERMISSION_DENIED = 5;
+  STATUS_RESOURCE_EXHAUSTED = 6;
+  STATUS_ALREADY_EXISTS = 7;
+}
+
+// Generic response with status
+message Status {
+  StatusCode code = 1;
+  string message = 2;
+}
+
+// Timestamp
+message Timestamp {
+  int64 seconds = 1;
+  int32 nanos = 2;
+}

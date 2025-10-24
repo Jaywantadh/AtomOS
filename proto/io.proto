@@ -1,0 +1,130 @@
+syntax = "proto3";
+
+package atomos.io;
+
+import "proto/common.proto";
+
+option go_package = "atomos/proto/io";
+
+// File permissions
+message FilePermissions {
+  uint32 owner_read = 1;
+  uint32 owner_write = 2;
+  uint32 owner_execute = 3;
+  uint32 group_read = 4;
+  uint32 group_write = 5;
+  uint32 group_execute = 6;
+  uint32 other_read = 7;
+  uint32 other_write = 8;
+  uint32 other_execute = 9;
+}
+
+// File information
+message FileInfo {
+  string path = 1;
+  bool is_directory = 2;
+  uint64 size = 3;
+  atomos.common.Timestamp created_at = 4;
+  atomos.common.Timestamp modified_at = 5;
+  FilePermissions permissions = 6;
+  string owner = 7;
+  string group = 8;
+}
+
+// Open file request
+message OpenFileRequest {
+  string path = 1;
+  string mode = 2; // "r", "w", "a", "r+", "w+", "a+"
+  atomos.common.ProcessID process_id = 3;
+}
+
+// Open file response
+message OpenFileResponse {
+  atomos.common.Status status = 1;
+  atomos.common.FileDescriptor file_descriptor = 2;
+}
+
+// Read file request
+message ReadFileRequest {
+  atomos.common.FileDescriptor file_descriptor = 1;
+  uint64 offset = 2;
+  uint64 size = 3;
+}
+
+// Read file response
+message ReadFileResponse {
+  atomos.common.Status status = 1;
+  bytes data = 2;
+  uint64 bytes_read = 3;
+}
+
+// Write file request
+message WriteFileRequest {
+  atomos.common.FileDescriptor file_descriptor = 1;
+  bytes data = 2;
+  uint64 offset = 3;
+}
+
+// Write file response
+message WriteFileResponse {
+  atomos.common.Status status = 1;
+  uint64 bytes_written = 2;
+}
+
+// Close file request
+message CloseFileRequest {
+  atomos.common.FileDescriptor file_descriptor = 1;
+}
+
+// Close file response
+message CloseFileResponse {
+  atomos.common.Status status = 1;
+}
+
+// List files request
+message ListFilesRequest {
+  string directory_path = 1;
+  bool recursive = 2;
+}
+
+// List files response
+message ListFilesResponse {
+  atomos.common.Status status = 1;
+  repeated FileInfo files = 2;
+}
+
+// Create file request
+message CreateFileRequest {
+  string path = 1;
+  bytes initial_data = 2;
+  FilePermissions permissions = 3;
+  atomos.common.ProcessID process_id = 4;
+}
+
+// Create file response
+message CreateFileResponse {
+  atomos.common.Status status = 1;
+  FileInfo file_info = 2;
+}
+
+// Delete file request
+message DeleteFileRequest {
+  string path = 1;
+  atomos.common.ProcessID process_id = 2;
+}
+
+// Delete file response
+message DeleteFileResponse {
+  atomos.common.Status status = 1;
+}
+
+// I/O Manager service
+service IOManager {
+  rpc OpenFile(OpenFileRequest) returns (OpenFileResponse);
+  rpc ReadFile(ReadFileRequest) returns (ReadFileResponse);
+  rpc WriteFile(WriteFileRequest) returns (WriteFileResponse);
+  rpc CloseFile(CloseFileRequest) returns (CloseFileResponse);
+  rpc ListFiles(ListFilesRequest) returns (ListFilesResponse);
+  rpc CreateFile(CreateFileRequest) returns (CreateFileResponse);
+  rpc DeleteFile(DeleteFileRequest) returns (DeleteFileResponse);
+}

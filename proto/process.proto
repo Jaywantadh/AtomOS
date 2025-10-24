@@ -1,0 +1,82 @@
+syntax = "proto3";
+
+package atomos.process;
+
+import "proto/common.proto";
+
+option go_package = "atomos/proto/process";
+
+// Process states
+enum ProcessState {
+  PROCESS_UNKNOWN = 0;
+  PROCESS_RUNNING = 1;
+  PROCESS_BLOCKED = 2;
+  PROCESS_TERMINATED = 3;
+  PROCESS_SUSPENDED = 4;
+}
+
+// Process information
+message ProcessInfo {
+  atomos.common.ProcessID process_id = 1;
+  string name = 2;
+  ProcessState state = 3;
+  uint64 priority = 4;
+  atomos.common.Timestamp created_at = 5;
+  atomos.common.Timestamp last_run = 6;
+  uint64 memory_usage = 7;
+}
+
+// Create process request
+message CreateProcessRequest {
+  string name = 1;
+  uint64 priority = 2;
+  string executable_path = 3;
+  repeated string arguments = 4;
+}
+
+// Create process response
+message CreateProcessResponse {
+  atomos.common.Status status = 1;
+  ProcessInfo process = 2;
+}
+
+// Kill process request
+message KillProcessRequest {
+  atomos.common.ProcessID process_id = 1;
+  int32 signal = 2; // Signal number (e.g., SIGTERM, SIGKILL)
+}
+
+// Kill process response
+message KillProcessResponse {
+  atomos.common.Status status = 1;
+}
+
+// List processes request
+message ListProcessesRequest {
+  ProcessState filter_state = 1; // Optional filter by state
+}
+
+// List processes response
+message ListProcessesResponse {
+  atomos.common.Status status = 1;
+  repeated ProcessInfo processes = 2;
+}
+
+// Get process info request
+message GetProcessInfoRequest {
+  atomos.common.ProcessID process_id = 1;
+}
+
+// Get process info response
+message GetProcessInfoResponse {
+  atomos.common.Status status = 1;
+  ProcessInfo process = 2;
+}
+
+// Process Manager service
+service ProcessManager {
+  rpc CreateProcess(CreateProcessRequest) returns (CreateProcessResponse);
+  rpc KillProcess(KillProcessRequest) returns (KillProcessResponse);
+  rpc ListProcesses(ListProcessesRequest) returns (ListProcessesResponse);
+  rpc GetProcessInfo(GetProcessInfoRequest) returns (GetProcessInfoResponse);
+}

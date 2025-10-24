@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package atomos.logger;
+
+import "proto/common.proto";
+
+option go_package = "atomos/proto/logger";
+
+// Log levels
+enum LogLevel {
+  LOG_UNKNOWN = 0;
+  LOG_DEBUG = 1;
+  LOG_INFO = 2;
+  LOG_WARN = 3;
+  LOG_ERROR = 4;
+  LOG_FATAL = 5;
+}
+
+// Log entry
+message LogEntry {
+  atomos.common.Timestamp timestamp = 1;
+  LogLevel level = 2;
+  string service = 3;
+  string message = 4;
+  map<string, string> fields = 5;
+  atomos.common.ProcessID process_id = 6;
+}
+
+// Log event request
+message LogEventRequest {
+  LogLevel level = 1;
+  string service = 2;
+  string message = 3;
+  map<string, string> fields = 4;
+  atomos.common.ProcessID process_id = 5;
+}
+
+// Log event response
+message LogEventResponse {
+  atomos.common.Status status = 1;
+}
+
+// Get logs request
+message GetLogsRequest {
+  LogLevel level_filter = 1; // Optional filter by level
+  string service_filter = 2; // Optional filter by service
+  atomos.common.ProcessID process_filter = 3; // Optional filter by process
+  int32 limit = 4; // Maximum number of logs to return
+  atomos.common.Timestamp since = 5; // Optional filter by timestamp
+}
+
+// Get logs response
+message GetLogsResponse {
+  atomos.common.Status status = 1;
+  repeated LogEntry logs = 2;
+}
+
+// Stream logs request
+message StreamLogsRequest {
+  LogLevel level_filter = 1; // Optional filter by level
+  string service_filter = 2; // Optional filter by service
+  atomos.common.ProcessID process_filter = 3; // Optional filter by process
+}
+
+// Stream logs response
+message StreamLogsResponse {
+  LogEntry log = 1;
+}
+
+// Logger service
+service Logger {
+  rpc LogEvent(LogEventRequest) returns (LogEventResponse);
+  rpc GetLogs(GetLogsRequest) returns (GetLogsResponse);
+  rpc StreamLogs(StreamLogsRequest) returns (stream StreamLogsResponse);
+}

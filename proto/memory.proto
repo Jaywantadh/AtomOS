@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package atomos.memory;
+
+import "proto/common.proto";
+
+option go_package = "atomos/proto/memory";
+
+// Memory allocation request
+message AllocateMemoryRequest {
+  uint64 size = 1;
+  atomos.common.ProcessID process_id = 2;
+}
+
+// Memory allocation response
+message AllocateMemoryResponse {
+  atomos.common.Status status = 1;
+  atomos.common.MemoryAddress address = 2;
+  uint64 size = 3;
+}
+
+// Memory deallocation request
+message FreeMemoryRequest {
+  atomos.common.MemoryAddress address = 1;
+  atomos.common.ProcessID process_id = 2;
+}
+
+// Memory deallocation response
+message FreeMemoryResponse {
+  atomos.common.Status status = 1;
+}
+
+// Memory statistics
+message MemoryStats {
+  uint64 total_pages = 1;
+  uint64 allocated_pages = 2;
+  uint64 free_pages = 3;
+  uint64 page_size = 4;
+  uint64 total_bytes = 5;
+  uint64 allocated_bytes = 6;
+  uint64 free_bytes = 7;
+}
+
+// Get memory statistics request
+message GetMemoryStatsRequest {
+  // Empty - no parameters needed
+}
+
+// Get memory statistics response
+message GetMemoryStatsResponse {
+  atomos.common.Status status = 1;
+  MemoryStats stats = 2;
+}
+
+// Memory Manager service
+service MemoryManager {
+  rpc AllocateMemory(AllocateMemoryRequest) returns (AllocateMemoryResponse);
+  rpc FreeMemory(FreeMemoryRequest) returns (FreeMemoryResponse);
+  rpc GetMemoryStats(GetMemoryStatsRequest) returns (GetMemoryStatsResponse);
+}
